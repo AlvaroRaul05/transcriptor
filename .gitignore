@@ -1,0 +1,9 @@
+# Secretos y datos privados: nunca subir
+config.json
+trabajos/
+respaldo-*/
+
+venv/
+__pycache__/
+*.pyc
+*.tmp

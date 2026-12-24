@@ -1,0 +1,9 @@
+{
+ "clave": "CAMBIAR-por-una-clave-larga-y-aleatoria",
+ "ntfy_tema": "transcriptor-CAMBIAR-por-algo-imposible-de-adivinar",
+ "url": "http://192.168.0.10:8765/",
+ "puerto": 8765,
+ "url_tailscale": "",
+ "gemini_clave": "",
+ "ia_orden": ["gemini-helium", "claude", "gemini-3.5-flash-lite"]
+}

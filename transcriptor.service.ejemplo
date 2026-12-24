@@ -1,0 +1,11 @@
+[Unit]
+Description=Transcriptor de audios (Whisper)
+
+[Service]
+WorkingDirectory=%h/transcriptor
+ExecStart=%h/transcriptor/venv/bin/python -u app.py
+Restart=on-failure
+Nice=5
+
+[Install]
+WantedBy=default.target

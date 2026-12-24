@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transcriptor</title>
+<link rel="icon" href="/icono-192.png">
+<link rel="apple-touch-icon" href="/icono-192.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#2563eb">
+<style>
+:root{color-scheme:light dark;--a:#2563eb}
+*{box-sizing:border-box}
+body{font:16px system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px}
+.caja{border:1px solid #8886;border-radius:12px;padding:14px;margin-bottom:12px}
+input,textarea{width:100%;font:inherit;padding:8px;margin:6px 0;border-radius:8px;border:1px solid #8886}
+button{font:inherit;padding:10px 14px;border:0;border-radius:8px;background:var(--a);color:#fff;margin:4px 4px 0 0}
+button.sec{background:#8883;color:inherit}
+button:disabled{opacity:.5}
+progress{width:100%}
+pre{white-space:pre-wrap;font:14px/1.5 system-ui;max-height:60vh;overflow:auto}
+small{opacity:.7}
+.nombre{font-weight:600;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<h1>Transcriptor</h1>
+<div class="caja">
+  <label>Audio<input type="file" id="archivo" accept="audio/*,video/*,.m4a,.mp3,.wav,.ogg,.opus"></label>
+  <label>Nombre de quien declara<input type="text" id="declarante" maxlength="120" autocomplete="off"></label>
+  <label>Pista opcional (otros nombres, lugares, tema)<textarea id="pista" rows="2"></textarea></label>
+  <button id="subir">Subir y transcribir</button>
+  <progress id="barra" max="100" value="0" hidden></progress>
+  <small id="msg"></small>
+</div>
+<div id="lista"></div>
+<footer style="text-align:center;padding:8px 0 16px">
+  <p id="conexion" hidden><a id="enlace"></a></p>
+  <small>¿Te sirve el transcriptor? Podés apoyar el proyecto con una donación al alias <b>6174746</b></small><br>
+  <button class="sec" id="donar">Copiar alias</button>
+</footer>
+<script>
+const $ = id => document.getElementById(id);
+const dado = new URLSearchParams(location.hash.slice(1)).get('k');
+if (dado) { localStorage.clave = dado; history.replaceState(null, '', '/'); }
+const abiertos = {};
+const editando = {};
+const textos = {};
+async function api(url, opciones = {}) {
+  const r = await fetch(url, {...opciones, headers: {'X-Clave': localStorage.clave || ''}});
+  if (!r.ok) throw new Error(r.status === 401 ? 'Falta la clave: abrí el enlace completo que te pasaron.' : 'Error ' + r.status);
+  return r;
+}
+function el(tipo, texto, clase) {
+  const e = document.createElement(tipo);
+  if (texto) e.textContent = texto;
+  if (clase) e.className = clase;
+  return e;
+}
+function boton(texto, accion) {
+  const b = el('button', texto, 'sec');
+  b.onclick = accion;
+  return b;
+}
+// El portapapeles moderno exige HTTPS; por HTTP se usa el método clásico.
+async function copiar(texto) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(texto);
+  const a = el('textarea');
+  a.value = texto; a.readOnly = true;
+  a.style.cssText = 'position:fixed;top:0;opacity:0';
+  document.body.append(a);
+  a.select(); a.setSelectionRange(0, texto.length);
+  const ok = document.execCommand('copy');
+  a.remove();
+  if (!ok) throw new Error('el navegador no lo permitió');
+}
+async function pintar() {
+  let trabajos;
+  try { trabajos = await (await api('/api/trabajos')).json(); }
+  catch (e) { $('msg').textContent = e.message; return; }
+  // Se cargan antes: algunos navegadores solo dejan copiar justo al tocar el botón.
+  await Promise.all(trabajos.filter(t => t.estado === 'listo' && !(t.id in textos)).map(async t => {
+    try { textos[t.id] = await (await api(`/api/trabajos/${t.id}/texto`)).text(); } catch (e) {}
+  }));
+  const cajas = trabajos.map(t => {
+    const c = el('div', '', 'caja');
+    const detalle = t.estado === 'listo'
+      ? `Listo: audio de ${Math.ceil(t.duracion / 60)} min, tardó ${Math.ceil(t.segundos / 60)} min` + (t.ia ? `. Redactó: ${t.ia}` : '')
+      : t.estado === 'transcribiendo' ? `Transcribiendo: ${t.avance} %`
+      : t.estado === 'corrigiendo' ? 'Redactando la declaración…'
+      : t.estado === 'error' ? 'Error: ' + t.error : 'En cola';
+    c.append(el('div', t.declarante || t.nombre, 'nombre'), el('small', (t.declarante ? t.nombre + '. ' : '') + detalle));
+    if (t.estado === 'transcribiendo') {
+      const p = el('progress'); p.max = 100; p.value = t.avance; c.append(p);
+    }
+    const botones = el('div');
+    if (t.estado === 'listo') {
+      botones.append(boton(abiertos[t.id] ? 'Ocultar' : 'Ver texto', async () => {
+        if (abiertos[t.id]) {
+          if (t.id in editando && !confirm('¿Descartar los cambios?')) return;
+          delete abiertos[t.id]; delete editando[t.id];
+        }
+        else abiertos[t.id] = await (await api(`/api/trabajos/${t.id}/texto`)).text();
+        pintar();
+      }), boton('Copiar texto', async ev => {
+        const b = ev.currentTarget;
+        try {
+          await copiar(editando[t.id] ?? textos[t.id] ?? await (await api(`/api/trabajos/${t.id}/texto`)).text());
+          b.textContent = '¡Copiado!';
+        } catch (e) { b.textContent = 'No se pudo copiar'; }
+        setTimeout(() => b.textContent = 'Copiar texto', 2000);
+      }), boton('Descargar', async () => {
+        const a = el('a');
+        a.href = URL.createObjectURL(await (await api(`/api/trabajos/${t.id}/texto`)).blob());
+        a.download = t.nombre.replace(/\.[^.]+$/, '') + '.txt';
+        a.click();
+      }));
+    }
+    if (abiertos[t.id] && !(t.id in editando)) botones.append(boton('Editar', () => {
+      editando[t.id] = abiertos[t.id];
+      pintar();
+    }));
+    if (t.id in editando) botones.append(boton('Guardar', async () => {
+      try {
+        await api(`/api/trabajos/${t.id}/texto`, {method: 'PUT', body: editando[t.id]});
+      } catch (e) { alert('No se pudo guardar: ' + e.message); return; }
+      abiertos[t.id] = textos[t.id] = editando[t.id];
+      delete editando[t.id];
+      pintar();
+    }));
+    if (t.estado === 'listo' && t.ia) botones.append(boton('Descargar original', async () => {
+      const a = el('a');
+      a.href = URL.createObjectURL(await (await api(`/api/trabajos/${t.id}/exacta`)).blob());
+      a.download = t.nombre.replace(/\.[^.]+$/, '') + ' - original.txt';
+      a.click();
+    }));
+    if (t.nota) c.append(el('small', ' ' + t.nota));
+    if (!['transcribiendo', 'corrigiendo'].includes(t.estado)) botones.append(boton('Borrar', async () => {
+      if (!confirm('¿Borrar el audio y su texto del servidor?')) return;
+      await api('/api/trabajos/' + t.id, {method: 'DELETE'});
+      pintar();
+    }));
+    c.append(botones);
+    if (t.id in editando) {
+      const area = el('textarea');
+      area.rows = 18;
+      area.value = editando[t.id];
+      area.oninput = () => editando[t.id] = area.value;
+      c.append(area);
+    } else if (abiertos[t.id]) c.append(el('pre', abiertos[t.id]));
+    return c;
+  });
+  $('lista').replaceChildren(...cajas);
+}
+$('donar').onclick = async () => {
+  try { await copiar('6174746'); $('donar').textContent = '¡Alias copiado!'; }
+  catch (e) { $('donar').textContent = 'No se pudo copiar'; }
+  setTimeout(() => $('donar').textContent = 'Copiar alias', 2000);
+};
+$('subir').onclick = () => {
+  const f = $('archivo').files[0];
+  if (!f) { $('msg').textContent = 'Elegí un audio primero.'; return; }
+  if (!$('declarante').value.trim()) { $('msg').textContent = 'Escribí el nombre de quien declara.'; return; }
+  const x = new XMLHttpRequest();
+  x.open('POST', '/api/trabajos?' + new URLSearchParams({nombre: f.name, pista: $('pista').value, declarante: $('declarante').value}));
+  x.setRequestHeader('X-Clave', localStorage.clave || '');
+  $('subir').disabled = true; $('barra').hidden = false; $('msg').textContent = 'Subiendo, no cierres todavía…';
+  x.upload.onprogress = e => $('barra').value = 100 * e.loaded / e.total;
+  x.onloadend = () => {
+    $('subir').disabled = false; $('barra').hidden = true;
+    $('msg').textContent = x.status === 201 ? 'Subido. Ya podés cerrar: te va a llegar un aviso.' : 'No se pudo subir (' + (x.status || 'sin conexión') + ').';
+    if (x.status === 201) $('archivo').value = $('declarante').value = $('pista').value = '';
+    pintar();
+  };
+  x.send(f);
+};
+// La clave se guarda por dirección: el enlace la lleva para no pedirla de nuevo.
+(async () => {
+  try {
+    const e = await (await api('/api/enlaces')).json();
+    if (!e.tailscale) return;
+    const yaEsta = new URL(e.tailscale).host === location.host;
+    $('enlace').textContent = yaEsta ? 'Conectado por Tailscale. Volver a la conexión habitual' : 'Conectarse por Tailscale';
+    $('enlace').href = (yaEsta ? e.habitual : e.tailscale) + '#k=' + encodeURIComponent(localStorage.clave);
+    $('conexion').hidden = false;
+  } catch (e) {}
+})();
+pintar();
+setInterval(() => { if (!document.hidden && !Object.keys(abiertos).length) pintar(); }, 5000);
+</script>
+</body>
+</html>
