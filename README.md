@@ -54,3 +54,7 @@ Para que arranque solo, adaptá `transcriptor.service.ejemplo` y copialo como `~
 ## Apoyar el proyecto
 
 Si te sirve, podés donar al alias **6174746**.
+
+## Licencia
+
+[MIT](LICENSE): podés usarlo, modificarlo y compartirlo manteniendo el aviso de autoría.
