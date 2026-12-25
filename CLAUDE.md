@@ -4,7 +4,7 @@ Guía para trabajar en este proyecto. Léela antes de tocar el código.
 
 ## Qué es
 
-Transcriptor casero: el usuario sube audios desde el celular, el servidor los transcribe con Whisper (`faster-whisper`, modelo `large-v3-turbo`, CPU, `int8`, idioma `es`) y una IA (Gemini o Claude) redacta lo declarado. Al terminar avisa por ntfy. Todo corre en una sola máquina, en la red local.
+Transcriptor casero: el usuario sube audios desde el celular, el servidor los transcribe con Whisper (`faster-whisper`, modelo `large-v3-turbo`, CPU, `int8`, español o inglés por tramo) y una IA (Gemini o Claude) redacta lo declarado. Al terminar avisa por ntfy. Todo corre en una sola máquina, en la red local.
 
 Los audios suelen ser declaraciones judiciales (Paraguay). Tratar todo el contenido como confidencial.
 
@@ -95,6 +95,8 @@ Este archivo es público: sin claves, IP, correos ni nombres de casos. Lo privad
 - Se descartó una versión web en GitHub Pages: Pages no ejecuta Python ni Whisper. El uso es familiar, por Tailscale.
 - Repo público con licencia MIT y mensaje de donación al alias 6174746 (publicado a propósito).
 - Diseño: la declaración se lee como una hoja con margen judicial. Azul del ícono, modo oscuro y botones grandes para uso en celular.
+
+- Audio en inglés: Whisper lo transcribe en inglés (`exacta.txt`) y la IA lo redacta en español. `SoloEspanolIngles` limita la detección a esos dos idiomas y, ante la duda, usa español. Límite conocido: decide por tramos de unos 30 s, así que una frase corta en inglés dentro de un audio en español puede salir mal.
 
 ### Problemas resueltos
 

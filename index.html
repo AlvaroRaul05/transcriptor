@@ -124,7 +124,7 @@ dialog .acciones{padding:20px 0 0;justify-content:flex-end}
       <form class="nuevo" id="nuevo" novalidate>
         <label class="elegir" id="elegir">
           <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M4 15v6M11 9v18M18 3v30M25 11v14M32 7v22"/></svg>
-          <div><b id="archivo-nombre">Elegir el audio</b><span id="archivo-dato">Buscalo en tu dispositivo</span></div>
+          <div><b id="archivo-nombre">Elegir el audio</b><span id="archivo-dato">En español o en inglés</span></div>
           <input type="file" id="archivo" aria-label="Elegir el audio" accept="audio/*,video/*,.m4a,.mp3,.wav,.ogg,.opus">
         </label>
         <label class="campo">Nombre de quien declara<input type="text" id="declarante" maxlength="120" autocomplete="off"></label>
@@ -422,7 +422,7 @@ function mostrarArchivo() {
   const f = $('archivo').files[0];
   $('elegir').classList.toggle('puesto', !!f);
   $('archivo-nombre').textContent = f ? f.name : 'Elegir el audio';
-  $('archivo-dato').textContent = f ? `${(f.size / 1e6).toFixed(1).replace('.', ',')} MB. Tocá para cambiarlo` : 'Buscalo en tu dispositivo';
+  $('archivo-dato').textContent = f ? `${(f.size / 1e6).toFixed(1).replace('.', ',')} MB. Tocá para cambiarlo` : 'En español o en inglés';
   if (f) decir('');
 }
 $('archivo').onchange = mostrarArchivo;

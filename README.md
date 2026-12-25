@@ -4,8 +4,9 @@ Transcriptor casero de declaraciones judiciales. Subís un audio desde el celula
 
 ## Qué hace
 
-- Transcribe en tu propia computadora con [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (CPU, español) y vuelve a intentar los tramos con voz que Whisper se saltea.
+- Transcribe en tu propia computadora con [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (CPU, español e inglés) y vuelve a intentar los tramos con voz que Whisper se saltea.
 - Redacta con Gemini o Claude, en el orden que elijas, y pasa a la siguiente IA si una falla.
+- Si el audio está en inglés, entrega la declaración en español.
 - Marca las dudas con `[verificar]` o `[ininteligible]`.
 - Permite leer, editar, copiar y descargar el texto, y también la transcripción original.
 - Avisa por [ntfy](https://ntfy.sh) sin incluir nombres ni contenido.

@@ -73,13 +73,41 @@ def cargar_audio(path):
     return np.concatenate(partes).astype(np.float32) / 32768.0
 
 
+class SoloEspanolIngles:
+    """Envuelve el modelo para que cada tramo sea español o inglés.
+
+    Whisper elige entre unos 100 idiomas y puede confundir guaraní o ruido con otro:
+    se usa inglés solo si es claro y, ante la duda, español.
+    """
+
+    def __init__(self, modelo):
+        self._modelo = modelo
+
+    def __getattr__(self, nombre):
+        return getattr(self._modelo, nombre)
+
+    def detect_language(self, codificado):
+        salida = []
+        for idiomas in self._modelo.detect_language(codificado):
+            ingles = dict(idiomas).get("<|en|>", 0)
+            salida.append([("<|en|>", ingles)] if ingles > 0.5 else [("<|es|>", 1 - ingles)])
+        return salida
+
+
+def cargar_modelo():
+    from faster_whisper import WhisperModel
+    modelo = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8", cpu_threads=4)
+    modelo.model = SoloEspanolIngles(modelo.model)
+    return modelo
+
+
 def transcribir(modelo, audio, contexto, progreso):
     """Devuelve [(inicio, fin, texto)] y rescata los tramos con voz que Whisper se saltea.
 
     A veces corta antes de tiempo un bloque de 30 s y pasa al siguiente, sin avisar.
     """
     from faster_whisper.vad import get_speech_timestamps
-    opciones = dict(language="es", beam_size=5, condition_on_previous_text=False, initial_prompt=contexto or None)
+    opciones = dict(language="es", multilingual=True, beam_size=5, condition_on_previous_text=False, initial_prompt=contexto or None)
     total, partes, ultimo = len(audio) / 16000, [], 0
     for s in modelo.transcribe(audio, vad_filter=True, **opciones)[0]:
         partes.append((s.start, s.end, s.text.strip()))
@@ -183,8 +211,7 @@ def trabajador():
             inicio = time.time()
             guardar(job, estado="transcribiendo", avance=0)
             if modelo is None:
-                from faster_whisper import WhisperModel
-                modelo = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8", cpu_threads=4)
+                modelo = cargar_modelo()
             info_job = leer(job)
             declarante, pista = info_job.get("declarante", ""), info_job.get("pista", "")
             contexto = ". ".join(x for x in (declarante, pista) if x)

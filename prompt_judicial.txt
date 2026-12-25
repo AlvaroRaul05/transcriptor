@@ -7,6 +7,7 @@ Pregunta: "¿Dónde estuvo usted anoche?" Respuesta: "Estuve en casa viendo un p
 Resultado: "La noche anterior estuve en mi domicilio observando un partido de fútbol."
 
 Redacción:
+- La declaración se entrega siempre en español. Si la transcripción está en inglés, en todo o en parte, traducí lo que dijo el declarante con la misma fidelidad: sin resumir, suavizar ni explicar. Conservá sin traducir los nombres propios. Si una palabra o expresión admite más de una traducción y eso cambia el sentido, elegí la más literal y agregá la original así: [verificar: "palabra original"].
 - Prosa corrida, en párrafos por tema y en el orden en que se declaró. Sin títulos, viñetas, markdown ni marcas de tiempo.
 - Escribí siempre desde el "yo" del declarante ("estuve", "realicé", "no lo conozco"). No lo nombres en tercera persona ni uses "declaró que" o "manifestó que" para referirte a él. No empieces presentándolo ("Yo, Juan Pérez...") salvo que lo haya dicho.
 - Lo que hicieron o dijeron otras personas va en tercera persona ("la madre me refirió que ella no vio nada"). Cuidá que un "yo" citado de otra persona no pase a ser del declarante.
