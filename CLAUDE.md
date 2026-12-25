@@ -11,7 +11,7 @@ Los audios suelen ser declaraciones judiciales (Paraguay). Tratar todo el conten
 ## Archivos
 
 - `app.py`: servidor entero (HTTP, cola, trabajador, llamadas a Claude). Usa solo la biblioteca estándar, además de `faster-whisper`, `av` y `numpy`.
-- `index.html`: interfaz de una sola página, sin frameworks ni build. Todo va inline (CSS y JS).
+- `index.html`: interfaz de una sola página, sin frameworks ni build. Todo va inline (CSS y JS). Dos vistas: inicio (subida y lista) y lectura (hoja con las marcas `[verificar]` e `[ininteligible]` resaltadas). Tipografías del sistema: no cargar nada externo.
 - `config.json`: clave de acceso, tema de ntfy, URL y puerto. **Contiene secretos: no lo copies, no lo subas a ningún repo y no lo muestres completo en respuestas.**
 - `prompt_judicial.txt`: instrucciones para la IA.
 - `manifest.json`, `icono-192.png`, `icono-512.png`: para instalar la app en el celular.
@@ -82,3 +82,36 @@ El servidor escucha en `0.0.0.0:<puerto>` (8765 por defecto). El celular entra p
 ## Repositorio
 
 El repo es público. `config.json`, `trabajos/` y `respaldo-*/` están en `.gitignore`: nunca forzar su subida. Los campos nuevos de configuración se documentan en `config.ejemplo.json` y en `README.md`.
+
+## Registro (hasta el 24/12/2026)
+
+Este archivo es público: sin claves, IP, correos ni nombres de casos. Lo privado va en `CLAUDE.local.md` (ignorado por Git).
+
+### Decisiones
+
+- Un solo modo, judicial. Se quitaron las marcas de tiempo y los modos sin IA y de canciones.
+- La IA entrega solo lo que dijo quien declara, en primera persona y registro formal.
+- `gemini-helium` va primero por calidad. Límites informados por el usuario: 5 pedidos por minuto y 20 por día; Flash-Lite, 15 y 500.
+- Se descartó una versión web en GitHub Pages: Pages no ejecuta Python ni Whisper. El uso es familiar, por Tailscale.
+- Repo público con licencia MIT y mensaje de donación al alias 6174746 (publicado a propósito).
+- Diseño: la declaración se lee como una hoja con margen judicial. Azul del ícono, modo oscuro y botones grandes para uso en celular.
+
+### Problemas resueltos
+
+- **Whisper salteaba tramos con voz:** `transcribir()` reintenta los huecos de más de 3 s.
+- **Gemini daba HTTP 400:** la clave se había pegado con caracteres de escape al final.
+- **Helium da 503 a veces:** se reintenta a los 15 y 45 s.
+- **`gh` se cuelga:** el llavero del sistema está bloqueado. Funciona con `DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent gh ...`, que usa la sesión guardada en el archivo de `gh`. Para `git push`, agregar `-c credential.helper= -c credential.helper='!gh auth git-credential'`.
+- **Pegar el enlace con la página abierta no tomaba la clave:** ahora se recarga con `hashchange`.
+
+### Si alguien no puede conectarse
+
+1. `systemctl --user is-active transcriptor` y `tailscale status` (el celular no debe figurar `offline`).
+2. `journalctl --user -u transcriptor -n 30`: si hay respuestas 401, la conexión funciona y falta la clave. Cerrar la pestaña y abrir el enlace completo, con `#k=`.
+3. Un audio enviado sin la clave se rechaza y no se guarda: hay que subirlo de nuevo.
+
+### Pruebas y pendientes
+
+- La interfaz se probó con Chromium simulando un celular, contra una copia aislada del servidor con datos inventados. Para probar, no usar `trabajos/` ni el servicio real.
+- Falta probar: un audio real completo con Helium en primera persona, el botón del aviso de ntfy por Tailscale y la instalación desde cero según el README.
+- Quien tiene la clave ve, edita y borra todos los trabajos: no hay usuarios separados.

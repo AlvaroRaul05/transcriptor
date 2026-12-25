@@ -2,53 +2,195 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Transcriptor</title>
 <link rel="icon" href="/icono-192.png">
 <link rel="apple-touch-icon" href="/icono-192.png">
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#e6ebf4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141a29" media="(prefers-color-scheme: dark)">
 <style>
-:root{color-scheme:light dark;--a:#2563eb}
+:root{
+  color-scheme:light dark;
+  --mesa:#e6ebf4; --hoja:#fff; --tinta:#17203a; --suave:#53607d; --linea:#c9d2e3;
+  --azul:#2350cf; --sobre-azul:#fff; --tenue:#dce5fa; --margen:#d9667c;
+  --marca:#ffe28a; --sobre-marca:#3d2f00; --mal:#a8243c;
+}
+@media (prefers-color-scheme:dark){:root{
+  --mesa:#141a29; --hoja:#1e2638; --tinta:#e8ecf6; --suave:#a5b0c9; --linea:#36415a;
+  --azul:#8fadff; --sobre-azul:#101a35; --tenue:#2a3756; --margen:#a34d60;
+  --marca:#e9c65a; --sobre-marca:#2a2000; --mal:#ff9aab;
+}}
 *{box-sizing:border-box}
-body{font:16px system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px}
-.caja{border:1px solid #8886;border-radius:12px;padding:14px;margin-bottom:12px}
-input,textarea{width:100%;font:inherit;padding:8px;margin:6px 0;border-radius:8px;border:1px solid #8886}
-button{font:inherit;padding:10px 14px;border:0;border-radius:8px;background:var(--a);color:#fff;margin:4px 4px 0 0}
-button.sec{background:#8883;color:inherit}
-button:disabled{opacity:.5}
-progress{width:100%}
-pre{white-space:pre-wrap;font:14px/1.5 system-ui;max-height:60vh;overflow:auto}
-small{opacity:.7}
-.nombre{font-weight:600;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+body{margin:0;background:var(--mesa);color:var(--tinta);font:17px/1.5 system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,p{margin:0}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+
+.marco{max-width:1040px;margin:0 auto;padding:20px 16px 32px}
+.cabeza{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.cabeza img{width:40px;height:40px;border-radius:10px}
+.cabeza h1{font-size:22px;line-height:1.2;letter-spacing:-.01em}
+.columnas{display:grid;gap:32px}
+.titulo{font-size:20px;line-height:1.25;margin-bottom:12px}
+
+.boton{font:inherit;font-weight:600;min-height:48px;padding:10px 18px;border:1px solid transparent;border-radius:8px;cursor:pointer;background:var(--tenue);color:var(--tinta)}
+.boton.principal{background:var(--azul);color:var(--sobre-azul)}
+.boton.simple{background:none;color:var(--azul)}
+.boton.peligro{background:none;color:var(--mal)}
+.boton:active{filter:brightness(.93)}
+.boton:disabled{opacity:.55;cursor:default}
+
+.aviso{padding:12px 14px;margin-bottom:20px;border-left:4px solid var(--mal);background:var(--hoja)}
+
+.nuevo{background:var(--hoja);border-radius:14px;padding:18px}
+.elegir{position:relative;display:flex;align-items:center;gap:14px;min-height:92px;padding:14px;border:2px dashed var(--azul);border-radius:10px;cursor:pointer}
+.elegir input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.elegir:focus-within{outline:3px solid var(--azul);outline-offset:2px}
+.elegir.encima,.elegir.puesto{background:var(--tenue)}
+.elegir.puesto{border-style:solid}
+.elegir svg{flex:none;width:36px;height:36px;color:var(--azul)}
+.elegir b,.elegir span{display:block;overflow-wrap:anywhere}
+.elegir span{color:var(--suave);font-size:15px}
+.campo{display:block;margin-top:16px;font-weight:600}
+.campo small{display:block;font-weight:400;font-size:15px;color:var(--suave)}
+.campo input,.campo textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;font:inherit;font-weight:400;color:inherit;background:var(--hoja);border:1px solid var(--suave);border-radius:8px}
+.campo textarea{resize:vertical}
+.nuevo .principal{width:100%;margin-top:18px}
+.mensaje{margin-top:12px}
+.mensaje:empty{display:none}
+.mensaje.mal{color:var(--mal);font-weight:600}
+
+progress{display:block;width:100%;height:8px;margin-top:10px;appearance:none;border:0;border-radius:4px;overflow:hidden;background:var(--tenue)}
+progress::-webkit-progress-bar{background:var(--tenue)}
+progress::-webkit-progress-value{background:var(--azul)}
+progress::-moz-progress-bar{background:var(--azul)}
+
+.lista{list-style:none;margin:0;padding:0;border-top:1px solid var(--linea)}
+.lista li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--linea)}
+.item{flex:1;min-width:0;padding:14px 0;text-align:left;font:inherit;color:inherit;background:none;border:0}
+button.item{cursor:pointer}
+.item b{display:block;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+button.item b{color:var(--azul)}
+.item span{display:block;color:var(--suave);font-size:15px;overflow-wrap:anywhere}
+.item .revisar{display:inline-block;margin-top:4px;padding:0 6px;background:var(--marca);color:var(--sobre-marca);border-radius:3px}
+.item .fallo{color:var(--mal)}
+.vacio{padding:20px 0;color:var(--suave);border-top:1px solid var(--linea)}
+
+.pie{margin-top:40px;color:var(--suave);font-size:15px}
+.pie a{color:var(--azul);display:inline-block;padding:10px 0}
+.pie .boton{display:block;font-size:15px;padding:8px 0}
+
+.barra{position:sticky;top:0;z-index:2;background:var(--mesa);border-bottom:1px solid var(--linea)}
+.barra div{max-width:800px;margin:0 auto;padding:8px;display:flex;align-items:center;gap:4px}
+.barra .principal{margin-left:auto}
+.lector{max-width:800px;margin:0 auto;padding:16px 0 40px}
+.dudas{position:sticky;top:73px;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:0 16px 16px;padding:8px 8px 8px 14px;background:var(--marca);color:var(--sobre-marca);border-radius:8px}
+.dudas .boton{background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;padding:8px}
+.hoja{position:relative;background:var(--hoja);padding:28px 18px 40px 38px;box-shadow:0 1px 0 var(--linea)}
+.hoja::before{content:"";position:absolute;top:0;bottom:0;left:22px;width:4px;border-left:1px solid var(--margen);border-right:1px solid var(--margen)}
+.hoja h2{font:600 26px/1.2 Georgia,"Noto Serif",serif;overflow-wrap:anywhere}
+.datos{margin-top:6px;color:var(--suave);font-size:15px;overflow-wrap:anywhere}
+.texto{margin-top:24px;font:18px/1.7 Georgia,"Noto Serif",serif;white-space:pre-wrap;overflow-wrap:anywhere;max-width:66ch}
+.texto mark{background:var(--marca);color:var(--sobre-marca);padding:1px 3px;border-radius:2px;scroll-margin:140px}
+.texto mark.actual{outline:3px solid var(--azul)}
+.edicion{display:block;width:100%;min-height:60vh;margin-top:20px;padding:12px;font:18px/1.7 Georgia,"Noto Serif",serif;color:inherit;background:var(--hoja);border:1px solid var(--suave);border-radius:8px}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;padding:20px 16px 0}
+
+dialog{width:min(420px,calc(100% - 32px));padding:22px;border:0;border-radius:14px;background:var(--hoja);color:var(--tinta)}
+dialog::backdrop{background:#0b122699}
+dialog .acciones{padding:20px 0 0;justify-content:flex-end}
+
+@media (min-width:860px){
+  .marco{padding-top:36px}
+  .columnas{grid-template-columns:400px 1fr;gap:56px;align-items:start}
+  .nuevo{padding:24px}
+  .lector{padding-top:28px}
+  .hoja{padding:56px 72px 72px 96px}
+  .hoja::before{left:64px}
+  .dudas{margin-inline:0}
+  .acciones{padding-inline:0}
+}
 </style>
 </head>
 <body>
-<h1>Transcriptor</h1>
-<div class="caja">
-  <label>Audio<input type="file" id="archivo" accept="audio/*,video/*,.m4a,.mp3,.wav,.ogg,.opus"></label>
-  <label>Nombre de quien declara<input type="text" id="declarante" maxlength="120" autocomplete="off"></label>
-  <label>Pista opcional (otros nombres, lugares, tema)<textarea id="pista" rows="2"></textarea></label>
-  <button id="subir">Subir y transcribir</button>
-  <progress id="barra" max="100" value="0" hidden></progress>
-  <small id="msg"></small>
+
+<div class="marco" id="inicio">
+  <header class="cabeza"><img src="/icono-192.png" alt=""><h1>Transcriptor</h1></header>
+  <p class="aviso" id="aviso" role="alert" hidden></p>
+  <div class="columnas">
+    <main>
+      <h2 class="titulo">Nueva declaración</h2>
+      <form class="nuevo" id="nuevo" novalidate>
+        <label class="elegir" id="elegir">
+          <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M4 15v6M11 9v18M18 3v30M25 11v14M32 7v22"/></svg>
+          <div><b id="archivo-nombre">Elegir el audio</b><span id="archivo-dato">Buscalo en tu dispositivo</span></div>
+          <input type="file" id="archivo" aria-label="Elegir el audio" accept="audio/*,video/*,.m4a,.mp3,.wav,.ogg,.opus">
+        </label>
+        <label class="campo">Nombre de quien declara<input type="text" id="declarante" maxlength="120" autocomplete="off"></label>
+        <label class="campo">Contexto (opcional)<small>Otros nombres, lugares o el tema. Ayuda a escribirlos bien.</small><textarea id="pista" rows="2"></textarea></label>
+        <button class="boton principal" id="subir">Subir y transcribir</button>
+        <progress id="barra" max="100" value="0" aria-label="Avance de la subida" hidden></progress>
+        <p class="mensaje" id="msg" role="status"></p>
+      </form>
+    </main>
+    <section>
+      <h2 class="titulo">Tus declaraciones</h2>
+      <p class="vacio" id="vacio">Cargando…</p>
+      <ul class="lista" id="lista" hidden></ul>
+    </section>
+  </div>
+  <footer class="pie">
+    <p id="conexion" hidden><a id="enlace"></a></p>
+    <p>¿Te sirve el transcriptor? Podés apoyar el proyecto con una donación al alias <b>6174746</b>.
+    <button class="boton simple" id="donar">Copiar alias</button></p>
+  </footer>
 </div>
-<div id="lista"></div>
-<footer style="text-align:center;padding:8px 0 16px">
-  <p id="conexion" hidden><a id="enlace"></a></p>
-  <small>¿Te sirve el transcriptor? Podés apoyar el proyecto con una donación al alias <b>6174746</b></small><br>
-  <button class="sec" id="donar">Copiar alias</button>
-</footer>
+
+<div id="lectura" hidden>
+  <nav class="barra"><div>
+    <button class="boton simple" id="volver">Volver</button>
+    <button class="boton principal" id="copiar">Copiar texto</button>
+    <button class="boton" id="editar">Editar</button>
+    <button class="boton principal" id="guardar">Guardar cambios</button>
+  </div></nav>
+  <main class="lector">
+    <div class="dudas" id="dudas"><span id="dudas-texto"></span><button class="boton" id="siguiente">Ir a la siguiente</button></div>
+    <article class="hoja">
+      <h2 id="titulo" tabindex="-1"></h2>
+      <p class="datos" id="datos"></p>
+      <p class="datos" id="nota"></p>
+      <div class="texto" id="texto"></div>
+      <textarea class="edicion" id="edicion" aria-label="Texto de la declaración"></textarea>
+    </article>
+    <div class="acciones" id="acciones">
+      <button class="boton" id="bajar">Descargar</button>
+      <button class="boton" id="bajar-original">Descargar transcripción original</button>
+      <button class="boton peligro" id="borrar">Borrar</button>
+    </div>
+  </main>
+</div>
+
+<dialog id="pregunta" aria-labelledby="pregunta-texto">
+  <p id="pregunta-texto"></p>
+  <div class="acciones"><button class="boton" id="pregunta-no">Cancelar</button><button class="boton peligro" id="pregunta-si"></button></div>
+</dialog>
+
 <script>
 const $ = id => document.getElementById(id);
 const dado = new URLSearchParams(location.hash.slice(1)).get('k');
 if (dado) { localStorage.clave = dado; history.replaceState(null, '', '/'); }
-const abiertos = {};
-const editando = {};
+// Pegar el enlace con la página ya abierta no la recarga: hay que hacerlo para tomar la clave.
+addEventListener('hashchange', () => { if (location.hash.startsWith('#k=')) location.reload(); });
+const DUDA = /\[(?:verificar|ininteligible)[^\]]*\]/gi;
 const textos = {};
+let trabajos = [], pintado = '', abierto = null, editando = false, subiendo = false, alturaLista = 0, duda = -1, inicial = '';
+
 async function api(url, opciones = {}) {
-  const r = await fetch(url, {...opciones, headers: {'X-Clave': localStorage.clave || ''}});
-  if (!r.ok) throw new Error(r.status === 401 ? 'Falta la clave: abrí el enlace completo que te pasaron.' : 'Error ' + r.status);
+  let r;
+  try { r = await fetch(url, {...opciones, headers: {'X-Clave': localStorage.clave || ''}}); }
+  catch (e) { throw new Error('No hay conexión con la computadora. Revisá que esté prendida y, si usás Tailscale, que esté activado en este dispositivo.'); }
+  if (!r.ok) throw new Error(r.status === 401 ? 'Falta la clave. Abrí el enlace completo que te pasaron.' : 'El servidor respondió con el error ' + r.status + '.');
   return r;
 }
 function el(tipo, texto, clase) {
@@ -57,11 +199,23 @@ function el(tipo, texto, clase) {
   if (clase) e.className = clase;
   return e;
 }
-function boton(texto, accion) {
-  const b = el('button', texto, 'sec');
+function boton(texto, accion, clase = '') {
+  const b = el('button', texto, 'boton ' + clase);
   b.onclick = accion;
   return b;
 }
+function preguntar(texto, si, no = 'Cancelar') {
+  $('pregunta-no').textContent = no;
+  $('pregunta-texto').textContent = texto;
+  $('pregunta-si').textContent = si;
+  const d = $('pregunta');
+  d.returnValue = '';
+  d.showModal();
+  return new Promise(r => d.addEventListener('close', () => r(d.returnValue === 'si'), {once: true}));
+}
+$('pregunta-si').onclick = () => $('pregunta').close('si');
+$('pregunta-no').onclick = () => $('pregunta').close('');
+
 // El portapapeles moderno exige HTTPS; por HTTP se usa el método clásico.
 async function copiar(texto) {
   if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(texto);
@@ -74,106 +228,241 @@ async function copiar(texto) {
   a.remove();
   if (!ok) throw new Error('el navegador no lo permitió');
 }
+async function copiarCon(b, texto) {
+  const antes = b.dataset.texto ??= b.textContent;
+  try { await copiar(texto); b.textContent = 'Copiado'; }
+  catch (e) { b.textContent = 'No se pudo copiar'; }
+  setTimeout(() => b.textContent = antes, 2000);
+}
+function avisar(texto) {
+  $('aviso').textContent = texto;
+  $('aviso').hidden = !texto;
+}
+
+const titulo = t => t.declarante || t.nombre;
+const minutos = s => s < 60 ? 'menos de 1 min' : Math.round(s / 60) + ' min';
+function fecha(t) {
+  if (!t.creado) return '';
+  const d = new Date(t.creado * 1000), ayer = new Date();
+  ayer.setDate(ayer.getDate() - 1);
+  const hora = d.toLocaleTimeString('es', {hour: '2-digit', minute: '2-digit'});
+  if (d.toDateString() === new Date().toDateString()) return 'Hoy a las ' + hora;
+  if (d.toDateString() === ayer.toDateString()) return 'Ayer a las ' + hora;
+  return d.toLocaleDateString('es', {day: 'numeric', month: 'long', year: 'numeric'});
+}
+const contarDudas = texto => (texto.match(DUDA) || []).length;
+const frase = n => n === 1 ? '1 parte para revisar' : n + ' partes para revisar';
+
 async function pintar() {
-  let trabajos;
   try { trabajos = await (await api('/api/trabajos')).json(); }
-  catch (e) { $('msg').textContent = e.message; return; }
+  catch (e) {
+    avisar(e.message);
+    if (!pintado) $('vacio').textContent = 'No se pudo cargar la lista.';
+    return;
+  }
+  avisar('');
   // Se cargan antes: algunos navegadores solo dejan copiar justo al tocar el botón.
   await Promise.all(trabajos.filter(t => t.estado === 'listo' && !(t.id in textos)).map(async t => {
     try { textos[t.id] = await (await api(`/api/trabajos/${t.id}/texto`)).text(); } catch (e) {}
   }));
-  const cajas = trabajos.map(t => {
-    const c = el('div', '', 'caja');
-    const detalle = t.estado === 'listo'
-      ? `Listo: audio de ${Math.ceil(t.duracion / 60)} min, tardó ${Math.ceil(t.segundos / 60)} min` + (t.ia ? `. Redactó: ${t.ia}` : '')
-      : t.estado === 'transcribiendo' ? `Transcribiendo: ${t.avance} %`
-      : t.estado === 'corrigiendo' ? 'Redactando la declaración…'
-      : t.estado === 'error' ? 'Error: ' + t.error : 'En cola';
-    c.append(el('div', t.declarante || t.nombre, 'nombre'), el('small', (t.declarante ? t.nombre + '. ' : '') + detalle));
-    if (t.estado === 'transcribiendo') {
-      const p = el('progress'); p.max = 100; p.value = t.avance; c.append(p);
-    }
-    const botones = el('div');
-    if (t.estado === 'listo') {
-      botones.append(boton(abiertos[t.id] ? 'Ocultar' : 'Ver texto', async () => {
-        if (abiertos[t.id]) {
-          if (t.id in editando && !confirm('¿Descartar los cambios?')) return;
-          delete abiertos[t.id]; delete editando[t.id];
-        }
-        else abiertos[t.id] = await (await api(`/api/trabajos/${t.id}/texto`)).text();
-        pintar();
-      }), boton('Copiar texto', async ev => {
-        const b = ev.currentTarget;
-        try {
-          await copiar(editando[t.id] ?? textos[t.id] ?? await (await api(`/api/trabajos/${t.id}/texto`)).text());
-          b.textContent = '¡Copiado!';
-        } catch (e) { b.textContent = 'No se pudo copiar'; }
-        setTimeout(() => b.textContent = 'Copiar texto', 2000);
-      }), boton('Descargar', async () => {
-        const a = el('a');
-        a.href = URL.createObjectURL(await (await api(`/api/trabajos/${t.id}/texto`)).blob());
-        a.download = t.nombre.replace(/\.[^.]+$/, '') + '.txt';
-        a.click();
-      }));
-    }
-    if (abiertos[t.id] && !(t.id in editando)) botones.append(boton('Editar', () => {
-      editando[t.id] = abiertos[t.id];
-      pintar();
-    }));
-    if (t.id in editando) botones.append(boton('Guardar', async () => {
-      try {
-        await api(`/api/trabajos/${t.id}/texto`, {method: 'PUT', body: editando[t.id]});
-      } catch (e) { alert('No se pudo guardar: ' + e.message); return; }
-      abiertos[t.id] = textos[t.id] = editando[t.id];
-      delete editando[t.id];
-      pintar();
-    }));
-    if (t.estado === 'listo' && t.ia) botones.append(boton('Descargar original', async () => {
-      const a = el('a');
-      a.href = URL.createObjectURL(await (await api(`/api/trabajos/${t.id}/exacta`)).blob());
-      a.download = t.nombre.replace(/\.[^.]+$/, '') + ' - original.txt';
-      a.click();
-    }));
-    if (t.nota) c.append(el('small', ' ' + t.nota));
-    if (!['transcribiendo', 'corrigiendo'].includes(t.estado)) botones.append(boton('Borrar', async () => {
-      if (!confirm('¿Borrar el audio y su texto del servidor?')) return;
-      await api('/api/trabajos/' + t.id, {method: 'DELETE'});
-      pintar();
-    }));
-    c.append(botones);
-    if (t.id in editando) {
-      const area = el('textarea');
-      area.rows = 18;
-      area.value = editando[t.id];
-      area.oninput = () => editando[t.id] = area.value;
-      c.append(area);
-    } else if (abiertos[t.id]) c.append(el('pre', abiertos[t.id]));
-    return c;
-  });
-  $('lista').replaceChildren(...cajas);
+  // Solo se rehace si algo cambió, para no mover la lista mientras se la usa.
+  const ahora = JSON.stringify([trabajos, trabajos.map(t => contarDudas(textos[t.id] || '')), new Date().toDateString()]);
+  if (ahora === pintado) return;
+  pintado = ahora;
+  $('vacio').hidden = trabajos.length > 0;
+  $('vacio').textContent = 'Todavía no hay ninguna. Elegí un audio para empezar.';
+  $('lista').hidden = !trabajos.length;
+  $('lista').replaceChildren(...trabajos.map(fila));
 }
-$('donar').onclick = async () => {
-  try { await copiar('6174746'); $('donar').textContent = '¡Alias copiado!'; }
-  catch (e) { $('donar').textContent = 'No se pudo copiar'; }
-  setTimeout(() => $('donar').textContent = 'Copiar alias', 2000);
+function fila(t) {
+  const li = el('li'), listo = t.estado === 'listo';
+  const item = el(listo ? 'button' : 'div', '', 'item');
+  item.append(el('b', titulo(t)));
+  if (listo) {
+    item.append(el('span', `${fecha(t)}, audio de ${minutos(t.duracion)}`));
+    const n = contarDudas(textos[t.id] || '');
+    if (n) item.append(el('span', frase(n), 'revisar'));
+    if (t.nota) item.append(el('span', t.nota, 'fallo'));
+    item.onclick = () => abrir(t);
+    li.append(item, boton('Copiar', async ev => {
+      const b = ev.currentTarget;
+      copiarCon(b, textos[t.id] ?? await (await api(`/api/trabajos/${t.id}/texto`)).text());
+    }));
+    return li;
+  }
+  const enCurso = {'transcribiendo': `Transcribiendo el audio, ${t.avance} %`, 'corrigiendo': 'Redactando la declaración…', 'en cola': 'En espera, va a empezar sola'};
+  if (t.estado === 'error') item.append(el('span', 'No se pudo transcribir: ' + t.error, 'fallo'));
+  else item.append(el('span', enCurso[t.estado] || t.estado));
+  if (t.estado === 'transcribiendo') {
+    const p = el('progress');
+    p.max = 100; p.value = t.avance; p.setAttribute('aria-label', 'Avance de la transcripción');
+    item.append(p);
+  }
+  li.append(item);
+  if (!['transcribiendo', 'corrigiendo'].includes(t.estado)) li.append(boton('Borrar', () => borrar(t), 'peligro'));
+  return li;
+}
+async function borrar(t) {
+  if (!await preguntar(`¿Borrar la declaración de ${titulo(t)}? Se eliminan el audio y el texto, y no se pueden recuperar.`, 'Borrar')) return false;
+  try { await api('/api/trabajos/' + t.id, {method: 'DELETE'}); }
+  catch (e) { await fallo('No se pudo borrar. ' + e.message); return false; }
+  delete textos[t.id];
+  pintar();
+  return true;
+}
+function fallo(texto) {
+  $('pregunta-no').hidden = true;
+  return preguntar(texto, 'Entendido').finally(() => $('pregunta-no').hidden = false);
+}
+
+/* Lectura */
+async function abrir(t) {
+  try { textos[t.id] = await (await api(`/api/trabajos/${t.id}/texto`)).text(); }
+  catch (e) { if (!(t.id in textos)) return fallo(e.message); }
+  alturaLista = scrollY;
+  abierto = t; editando = false;
+  history.pushState({lectura: true}, '');
+  mostrar();
+  scrollTo(0, 0);
+  $('titulo').focus({preventScroll: true});
+}
+function mostrar() {
+  $('inicio').hidden = !!abierto;
+  $('lectura').hidden = !abierto;
+  if (!abierto) return;
+  const t = abierto, texto = textos[t.id], n = contarDudas(texto);
+  $('titulo').textContent = titulo(t);
+  $('datos').textContent = `${fecha(t)}. Audio de ${minutos(t.duracion)} (${t.nombre}).` + (t.ia ? ` Redactó ${t.ia}.` : '');
+  $('nota').textContent = t.nota || 'Texto generado automáticamente: comparalo con el audio antes de usarlo.';
+  $('dudas').hidden = !n || editando;
+  $('dudas-texto').textContent = frase(n);
+  $('siguiente').textContent = n === 1 ? 'Ir a esa parte' : 'Ir a la siguiente';
+  duda = -1;
+  const partes = [];
+  let desde = 0;
+  for (const m of texto.matchAll(DUDA)) {
+    partes.push(texto.slice(desde, m.index), el('mark', m[0]));
+    desde = m.index + m[0].length;
+  }
+  $('texto').replaceChildren(...partes, texto.slice(desde));
+  $('texto').hidden = $('copiar').hidden = $('editar').hidden = editando;
+  $('edicion').hidden = $('guardar').hidden = !editando;
+  $('acciones').hidden = editando;
+  $('volver').textContent = editando ? 'Cancelar' : 'Volver';
+  $('bajar-original').hidden = !t.ia;
+}
+const hayCambios = () => editando && $('edicion').value !== inicial;
+const descartar = async () => !hayCambios() || await preguntar('Hay cambios sin guardar. ¿Descartarlos?', 'Descartar', 'Seguir editando');
+$('volver').onclick = async () => {
+  if (!editando) return history.back();
+  if (await descartar()) { editando = false; mostrar(); }
 };
-$('subir').onclick = () => {
+// El botón Atrás del celular vuelve a la lista en vez de salir de la app.
+addEventListener('popstate', async () => {
+  if (!abierto) return;
+  if (hayCambios()) {
+    history.pushState({lectura: true}, '');
+    if ($('pregunta').open || !await descartar()) return;
+    editando = false;
+    return history.back();
+  }
+  abierto = null; editando = false;
+  if ($('pregunta').open) $('pregunta').close('');
+  mostrar();
+  scrollTo(0, alturaLista);
+  pintar();
+});
+$('siguiente').onclick = () => {
+  const marcas = $('texto').querySelectorAll('mark');
+  marcas[duda]?.classList.remove('actual');
+  duda = (duda + 1) % marcas.length;
+  marcas[duda].classList.add('actual');
+  marcas[duda].scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
+  $('dudas-texto').textContent = marcas.length > 1 ? `Parte ${duda + 1} de ${marcas.length}` : frase(1);
+};
+$('copiar').onclick = ev => copiarCon(ev.currentTarget, textos[abierto.id]);
+$('editar').onclick = () => {
+  editando = true;
+  $('edicion').value = textos[abierto.id];
+  inicial = $('edicion').value;
+  mostrar();
+  $('edicion').style.height = Math.max($('edicion').scrollHeight + 4, innerHeight * .6) + 'px';
+  scrollTo(0, 0);
+};
+$('guardar').onclick = async () => {
+  const nuevo = $('edicion').value;
+  $('guardar').disabled = true;
+  try {
+    await api(`/api/trabajos/${abierto.id}/texto`, {method: 'PUT', body: nuevo});
+    textos[abierto.id] = nuevo;
+    editando = false;
+    mostrar();
+    scrollTo(0, 0);
+  } catch (e) { await fallo('No se pudo guardar. ' + e.message + ' Tus cambios siguen en pantalla.'); }
+  finally { $('guardar').disabled = false; }
+};
+async function bajar(cual, final) {
+  try {
+    const a = el('a');
+    a.href = URL.createObjectURL(await (await api(`/api/trabajos/${abierto.id}/${cual}`)).blob());
+    a.download = abierto.nombre.replace(/\.[^.]+$/, '') + final;
+    a.click();
+  } catch (e) { fallo('No se pudo descargar. ' + e.message); }
+}
+$('bajar').onclick = () => bajar('texto', '.txt');
+$('bajar-original').onclick = () => bajar('exacta', ' - original.txt');
+$('borrar').onclick = async () => { if (await borrar(abierto)) history.back(); };
+
+/* Subida */
+function decir(texto, mal) {
+  $('msg').textContent = texto;
+  $('msg').classList.toggle('mal', !!mal);
+}
+function mostrarArchivo() {
   const f = $('archivo').files[0];
-  if (!f) { $('msg').textContent = 'Elegí un audio primero.'; return; }
-  if (!$('declarante').value.trim()) { $('msg').textContent = 'Escribí el nombre de quien declara.'; return; }
+  $('elegir').classList.toggle('puesto', !!f);
+  $('archivo-nombre').textContent = f ? f.name : 'Elegir el audio';
+  $('archivo-dato').textContent = f ? `${(f.size / 1e6).toFixed(1).replace('.', ',')} MB. Tocá para cambiarlo` : 'Buscalo en tu dispositivo';
+  if (f) decir('');
+}
+$('archivo').onchange = mostrarArchivo;
+$('archivo').ondragenter = () => $('elegir').classList.add('encima');
+$('archivo').ondragleave = $('archivo').ondrop = () => $('elegir').classList.remove('encima');
+$('nuevo').onsubmit = ev => {
+  ev.preventDefault();
+  const f = $('archivo').files[0];
+  if (!f) { decir('Elegí un audio primero.', true); $('archivo').focus(); return; }
+  if (f.size > 500 * 1024 * 1024) return decir('El audio pesa más de 500 MB. Dividilo en partes y subí cada una.', true);
+  if (!$('declarante').value.trim()) { decir('Escribí el nombre de quien declara.', true); $('declarante').focus(); return; }
   const x = new XMLHttpRequest();
   x.open('POST', '/api/trabajos?' + new URLSearchParams({nombre: f.name, pista: $('pista').value, declarante: $('declarante').value}));
   x.setRequestHeader('X-Clave', localStorage.clave || '');
-  $('subir').disabled = true; $('barra').hidden = false; $('msg').textContent = 'Subiendo, no cierres todavía…';
+  const ocupado = si => {
+    subiendo = si;
+    for (const id of ['subir', 'archivo', 'declarante', 'pista']) $(id).disabled = si;
+    $('barra').hidden = !si;
+    $('subir').textContent = si ? 'Subiendo…' : 'Subir y transcribir';
+  };
+  ocupado(true);
+  $('barra').value = 0;
+  decir('No cierres esta página hasta que termine de subir.');
   x.upload.onprogress = e => $('barra').value = 100 * e.loaded / e.total;
   x.onloadend = () => {
-    $('subir').disabled = false; $('barra').hidden = true;
-    $('msg').textContent = x.status === 201 ? 'Subido. Ya podés cerrar: te va a llegar un aviso.' : 'No se pudo subir (' + (x.status || 'sin conexión') + ').';
-    if (x.status === 201) $('archivo').value = $('declarante').value = $('pista').value = '';
+    ocupado(false);
+    if (x.status === 201) {
+      $('nuevo').reset();
+      mostrarArchivo();
+      decir('Audio subido. Ya podés cerrar la página: la transcripción sigue sola.');
+    } else decir(x.status === 401 ? 'Falta la clave. Abrí el enlace completo que te pasaron.'
+      : x.status ? `No se pudo subir (error ${x.status}). Probá de nuevo.`
+      : 'Se cortó la conexión y el audio no se subió. Revisá tu internet y probá de nuevo.', true);
     pintar();
   };
   x.send(f);
 };
+addEventListener('beforeunload', e => { if (subiendo || hayCambios()) e.preventDefault(); });
+
+$('donar').onclick = ev => copiarCon(ev.currentTarget, '6174746');
 // La clave se guarda por dirección: el enlace la lleva para no pedirla de nuevo.
 (async () => {
   try {
@@ -186,7 +475,7 @@ $('subir').onclick = () => {
   } catch (e) {}
 })();
 pintar();
-setInterval(() => { if (!document.hidden && !Object.keys(abiertos).length) pintar(); }, 5000);
+setInterval(() => { if (!document.hidden && !abierto) pintar(); }, 5000);
 </script>
 </body>
 </html>

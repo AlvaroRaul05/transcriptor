@@ -1,5 +1,6 @@
 # Secretos y datos privados: nunca subir
 config.json
+CLAUDE.local.md
 trabajos/
 respaldo-*/
 
