@@ -46,6 +46,18 @@ Para que arranque solo, adaptá `transcriptor.service.ejemplo` y copialo como `~
 | `gemini_clave` | Opcional: clave de la API de Gemini |
 | `ia_orden` | Orden de las IA. `claude` usa Claude Code, que debe estar instalado y con la sesión iniciada |
 
+## Respaldo cifrado (opcional)
+
+`./respaldo.sh` guarda una copia cifrada de toda la carpeta en `~/Respaldos/transcriptor`, conserva las últimas 14 y la copia a los pendrives que tengan una carpeta `respaldo-transcriptor`. Necesita `gpg`. Para hacerlo todos los días, programalo con cron o systemd.
+
+La primera vez crea una frase secreta en `~/.config/transcriptor-respaldo/frase`. **Guardala también fuera de la computadora: sin ella no se pueden abrir los respaldos.**
+
+Para recuperar una copia, sin tocar la carpeta actual:
+
+```bash
+./respaldo.sh restaurar ARCHIVO CARPETA_NUEVA
+```
+
 ## Privacidad y límites
 
 - El audio no sale de tu computadora, pero **el texto se envía a la IA que uses**. Según Google, el plan gratuito de Gemini usa ese contenido para mejorar sus productos.

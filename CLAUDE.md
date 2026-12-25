@@ -117,3 +117,11 @@ Este archivo es público: sin claves, IP, correos ni nombres de casos. Lo privad
 - La interfaz se probó con Chromium simulando un celular, contra una copia aislada del servidor con datos inventados. Para probar, no usar `trabajos/` ni el servicio real.
 - Falta probar: un audio real completo con Helium en primera persona, el botón del aviso de ntfy por Tailscale y la instalación desde cero según el README.
 - Quien tiene la clave ve, edita y borra todos los trabajos: no hay usuarios separados.
+
+### Respaldo
+
+- `respaldo.sh` cifra toda la carpeta (declaraciones y claves incluidas) con gpg, AES-256, en `~/Respaldos/transcriptor`. Comprueba que se pueda abrir, conserva los últimos 14 y no hace nada si no hubo cambios. Si falla, avisa por ntfy.
+- Corre a las 03:10 y al conectar un pendrive: `transcriptor-respaldo.timer`, `.path` y `.service` en `~/.config/systemd/user/`. Solo copia a pendrives con una carpeta `respaldo-transcriptor`.
+- La frase está en `~/.config/transcriptor-respaldo/frase`, fuera de los respaldos. Sin ella no se pueden abrir: no borrarla, cambiarla ni mostrarla.
+- Para restaurar: `./respaldo.sh restaurar ARCHIVO CARPETA_NUEVA`. Nunca pisa la carpeta actual.
+- Borrar un trabajo en la app no lo borra de los respaldos anteriores.
